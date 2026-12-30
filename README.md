@@ -42,6 +42,7 @@ La API pública acepta eventos de cualquier CRM con una llave (`X-API-Key`). La 
 
 ## Documentación
 
+- Guía de uso para clientes: en la propia web, `/guia` (texto en `apps/web/src/pages/public/guide-content.ts`).
 - [Contrato de producto y técnica](docs/contrato.md): qué hace Racha y cómo se comporta. Es la fuente de verdad.
 - [Avisos por Telegram](docs/telegram.md): crear el bot y conectarlo.
 - [Publicar en Vercel y Supabase](docs/despliegue.md): paso a paso, y qué hacer si algo falla.

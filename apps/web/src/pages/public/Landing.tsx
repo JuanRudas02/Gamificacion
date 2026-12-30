@@ -9,6 +9,8 @@ import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { SAMPLE_ALBUM } from "./album";
 import { LiveStage } from "./LiveStage";
+import { PLAN_FAQ } from "./plan-data";
+import { Plans } from "./Plans";
 import { useDemo } from "./useDemo";
 
 const wrap = "mx-auto w-full max-w-[82rem] px-5 sm:px-8";
@@ -17,6 +19,7 @@ const SECTIONS = [
   ["#como-funciona", "Cómo funciona"],
   ["#album", "El álbum"],
   ["#integraciones", "Integraciones"],
+  ["#planes", "Planes"],
   ["#preguntas", "Preguntas"],
 ] as const;
 
@@ -316,11 +319,15 @@ export default function Landing() {
           </div>
         </section>
 
+        <section id="planes" className="scroll-mt-0 border-t py-20 lg:py-28">
+          <div className={wrap}><Plans /></div>
+        </section>
+
         <section id="preguntas" className="scroll-mt-0 border-t bg-card py-20 lg:py-28">
           <div className={cn(wrap, "grid gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] lg:gap-16")}>
             <h2 className="text-5xl leading-[0.92] sm:text-7xl">Preguntas que haríamos nosotros</h2>
             <Accordion type="single" collapsible defaultValue="0" className="border-t">
-              {FAQ.map(([question, answer], index) => (
+              {[...FAQ, ...PLAN_FAQ].map(([question, answer], index) => (
                 <AccordionItem key={question} value={String(index)}>
                   <AccordionTrigger>{question}</AccordionTrigger>
                   <AccordionContent className="max-w-[62ch] text-muted-foreground">{answer}</AccordionContent>
@@ -341,6 +348,7 @@ export default function Landing() {
       <footer className={cn(wrap, "flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-muted-foreground")}>
         <Logo className="text-xl" />
         <nav aria-label="Pie de página" className="flex flex-wrap gap-x-6 gap-y-2 font-medium">
+          <Link to="/guia" className="hover:text-foreground">Guía de uso</Link>
           <a href="/api/v1/docs" className="hover:text-foreground">API</a>
           <Link to="/entrar" className="hover:text-foreground">Entrar</Link>
           <Link to="/crear" className="hover:text-foreground">Crear cuenta</Link>

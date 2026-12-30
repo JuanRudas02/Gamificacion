@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  BarChart3, BookImage, Gift, House, LogOut, Menu, Plug, Shapes, SlidersHorizontal, Target, Trophy, Tv, Users,
+  BarChart3, BookImage, BookOpen, Gift, House, LogOut, Menu, Plug, Shapes, SlidersHorizontal, Target, Trophy, Tv, Users,
   type LucideIcon,
 } from "lucide-react";
 import { Jersey, Logo } from "@/components/racha";
@@ -114,6 +114,7 @@ export function AppShell({ me, onLogout }: AppShellProps) {
               {ADMIN.map((item) => <SideLink key={item.to} {...item} />)}
             </>
           )}
+          <SideLink to="/guia" label="Guía de uso" icon={BookOpen} />
         </nav>
         <div className="mt-6 flex items-center gap-3 border-t border-white/15 px-4 py-4">
           <Jersey name={me.member.name} color="#FFC21A" size={40} />
@@ -183,6 +184,7 @@ export function AppShell({ me, onLogout }: AppShellProps) {
               {ADMIN.map((item) => <MenuLink key={item.to} {...item} onNavigate={close} />)}
             </nav>
           )}
+          <MenuLink to="/guia" label="Guía de uso" icon={BookOpen} onNavigate={close} />
           <Button variant="outline" className="mt-auto" onClick={() => void onLogout()}>
             <LogOut /> Cerrar sesión
           </Button>

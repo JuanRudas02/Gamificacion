@@ -145,6 +145,6 @@ La metáfora es **el álbum de láminas y el marcador del estadio**: colección,
 - Un único tema claro en la app; la Arena es petróleo oscuro. Contraste AA, foco visible, `prefers-reduced-motion`, móvil desde 360 px.
 - Los estados vacíos y de error dicen qué pasó y qué hacer.
 
-**Rutas web:** `/` landing · `/entrar` · `/crear` · `/invitacion/:token` · `/app` inicio · `/app/ranking` · `/app/misiones` · `/app/album` ·
+**Rutas web:** `/` landing · `/entrar` · `/crear` · `/invitacion/:token` · `/guia` (pública; `?para=direccion|lider|vendedor`) · `/app` inicio · `/app/ranking` · `/app/misiones` · `/app/album` ·
 `/app/premios` · `/app/arena` (pantalla completa) · `/app/admin` resumen · `/app/admin/reglas` · `/app/admin/juego` (misiones, láminas, premios, canjes) ·
 `/app/admin/equipo` · `/app/admin/integraciones`.

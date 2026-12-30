@@ -12,6 +12,7 @@ const Landing = lazy(() => import("@/pages/public/Landing"));
 const Login = lazy(() => import("@/pages/public/Login"));
 const Signup = lazy(() => import("@/pages/public/Signup"));
 const Invite = lazy(() => import("@/pages/public/Invite"));
+const Guide = lazy(() => import("@/pages/public/Guide"));
 const NotFound = lazy(() => import("@/pages/public/NotFound"));
 
 const Home = lazy(() => import("@/pages/app/Home"));
@@ -36,6 +37,7 @@ export function AppRoutes() {
           <Route path="/entrar" element={<Login />} />
           <Route path="/crear" element={<Signup />} />
         </Route>
+        <Route path="/guia" element={<Guide />} />
         <Route path="/invitacion/:token" element={<Invite />} />
 
         <Route path="/app" element={<RequireSession />}>
