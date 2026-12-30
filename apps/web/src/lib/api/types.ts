@@ -54,6 +54,8 @@ export interface Insights {
 
 export interface ApiKey { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null }
 export interface CrmConnection { provider: "hubspot" | "pipedrive"; connected: boolean; status: "ok" | "error" | null; last_error: string; last_synced_at: string | null }
+/** `available`: Racha tiene bot configurado. */
+export interface TelegramStatus { available: boolean; connected: boolean }
 /** Enlace de entrada. `path` es secreto: sólo llega a Dirección. */
 export interface InboundHook { provider: "gohighlevel" | "n8n" | "zapier" | "make" | "webhook"; connected: boolean; path: string | null; last_received_at: string | null; last_error: string }
 export interface Webhook { id: string; url: string; is_active: boolean; last_status: number | null; last_delivery_at: string | null }

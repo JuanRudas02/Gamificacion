@@ -519,6 +519,7 @@ class _Turn:
                         "xp": member.xp,
                     },
                 )
+        _announce_on_commit(self.org, self._notices, self.occurred_at)
         _dispatch_on_commit(self.org, self._notices)
 
 
@@ -587,6 +588,13 @@ def resolve_redemption(redemption: Redemption, by: Member, status: str) -> Redem
             )
             reason = f"Devolución: {redemption.reward.name}"
             _move_coins(me, LedgerEntry.Kind.REFUND, redemption.cost, reason)
+        data = {
+            "player": {"id": str(redemption.member_id)},
+            "reward": redemption.reward.name,
+            "cost": redemption.cost,
+            "status": status,
+        }
+        _announce_on_commit(by.org, [("reward.resolved", data)])
     return redemption
 
 
@@ -616,6 +624,20 @@ def _move_coins(member: Member, kind: str, coins: int, reason: str) -> None:
 def _dispatch_on_commit(org: Organization, notices: Iterable[tuple[str, dict]]) -> None:
     for topic, data in notices:
         transaction.on_commit(partial(_dispatch, org, topic, data))
+
+
+def _announce_on_commit(org, notices: list[tuple[str, dict]], occurred_at=None) -> None:
+    """Avisos a la persona en su celular; los de `_dispatch` van a los sistemas del cliente."""
+    transaction.on_commit(partial(_announce, org, notices, occurred_at))
+
+
+def _announce(org: Organization, notices: list, occurred_at: datetime | None) -> None:
+    try:
+        from integrations.telegram import announce
+
+        announce(org, notices, occurred_at)
+    except Exception:
+        logger.exception("No se pudo avisar por Telegram en la organización %s", org.id)
 
 
 def _dispatch(org: Organization, topic: str, data: dict) -> None:

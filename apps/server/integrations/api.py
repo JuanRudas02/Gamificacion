@@ -1,6 +1,7 @@
 """API interna de integraciones (/api/integrations) y tarea periódica (/api/cron)."""
 
 import hmac
+import json
 import time
 from datetime import datetime
 from typing import Literal
@@ -11,15 +12,22 @@ from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 from ninja import Router, Schema
 from ninja.errors import HttpError
-from ninja.security import HttpBearer
+from ninja.security import APIKeyHeader, HttpBearer
 
 from core.auth import require_manager, require_owner
 from core.models import Member
 from core.schemas import Input, text
-from integrations import cron, inbound, sync, webhooks
+from integrations import cron, inbound, sync, telegram, webhooks
 from integrations.crm.base import CrmError
 from integrations.keys import create_key
-from integrations.models import ApiKey, CrmConnection, InboundHook, WebhookDelivery, WebhookEndpoint
+from integrations.models import (
+    ApiKey,
+    CrmConnection,
+    InboundHook,
+    TelegramChat,
+    WebhookDelivery,
+    WebhookEndpoint,
+)
 
 integrations_router = Router()
 
@@ -274,6 +282,65 @@ def test_webhook(request, webhook_id: UUID):
     org = require_owner(request).org
     webhooks.send_test(find_webhook(WebhookEndpoint.objects.filter(org=org), webhook_id))
     return find_webhook(webhooks_of(org), webhook_id)
+
+
+# --- Telegram ------------------------------------------------------------------------------
+
+telegram_router = Router()
+
+
+class TelegramOut(Schema):
+    available: bool
+    connected: bool
+
+
+class TelegramLinkOut(Schema):
+    url: str
+    expires_at: datetime
+
+
+@telegram_router.get("/link", response=TelegramOut)
+def telegram_status(request):
+    connected = TelegramChat.objects.filter(member=request.auth).exists()
+    return {"available": telegram.enabled(), "connected": connected}
+
+
+@telegram_router.post("/link", response=TelegramLinkOut)
+def telegram_link(request):
+    if not telegram.enabled():
+        raise HttpError(404, "Los avisos por Telegram no están activados")
+    try:
+        url, expires_at = telegram.create_link(request.auth)
+    except telegram.TelegramError as exc:
+        raise HttpError(503, "Telegram no responde. Intenta de nuevo en un momento") from exc
+    return {"url": url, "expires_at": expires_at}
+
+
+@telegram_router.delete("/link", response={204: None})
+def telegram_disconnect(request):
+    TelegramChat.objects.filter(member=request.auth).delete()
+    return 204, None
+
+
+class TelegramAuth(APIKeyHeader):
+    """Telegram repite en cada llamada el secreto que le dimos al registrar el bot."""
+
+    param_name = "X-Telegram-Bot-Api-Secret-Token"
+
+    def authenticate(self, request, key):
+        if not telegram.enabled() or not key:
+            return None
+        return hmac.compare_digest(key.encode(), telegram.webhook_secret().encode()) or None
+
+
+@telegram_router.post("/webhook", auth=TelegramAuth(), response=dict)
+def telegram_webhook(request):
+    try:
+        update = json.loads(request.body)
+    except ValueError as exc:
+        raise HttpError(422, "El cuerpo no es un JSON válido") from exc
+    # La respuesta viaja en este mismo 200: no hace falta otra llamada a Telegram.
+    return telegram.handle_update(update) or {}
 
 
 # --- Cron ----------------------------------------------------------------------------------

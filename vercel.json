@@ -12,7 +12,7 @@
       "excludeFiles": "{apps/web/**,apps/api/**,apps/server/tests/**,apps/server/dev.sqlite3,docs/**,infra/**,scripts/**,.github/**,.venv/**,node_modules/**,**/__pycache__/**,*.md,*.txt,Makefile}"
     }
   },
-  "crons": [{ "path": "/api/cron/tick", "schedule": "0 10 * * *" }],
+  "crons": [{ "path": "/api/cron/tick", "schedule": "0 13 * * *" }],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }

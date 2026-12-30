@@ -21,6 +21,7 @@ import type {
   Rule,
   Team,
   TeamLeaderboardRow,
+  TelegramStatus,
   Webhook,
 } from "./types";
 
@@ -143,6 +144,12 @@ export const api = {
     adjust: (memberId: string, body: { points: number; reason: string }) =>
       post<MemberRow>(`/admin/members/${seg(memberId)}/adjust`, body),
     insights: () => get<Insights>("/admin/insights"),
+  },
+  telegram: {
+    status: () => get<TelegramStatus>("/telegram/link"),
+    /** Enlace de un solo uso hacia el bot; vence en 30 minutos. */
+    link: () => post<{ url: string; expires_at: string }>("/telegram/link"),
+    disconnect: () => del("/telegram/link"),
   },
   integrations: {
     keys: () => get<ApiKey[]>("/integrations/keys"),

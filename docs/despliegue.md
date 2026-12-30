@@ -58,6 +58,7 @@ Pide la cadena sin mostrarla, enseña el plan y sólo aplica si escribes `si`.
 | `CRON_SECRET` | de `make secrets` |
 | `DATABASE_URL` | cadena del *Transaction pooler* (**6543**) con `?sslmode=require` |
 | `DEMO_ENABLED` | `true` para ofrecer la demo pública; `false` para ocultarla |
+| `TELEGRAM_BOT_TOKEN` | opcional, para los avisos al celular: ver [Telegram](telegram.md) |
 | `ALLOWED_HOSTS` | sólo si usas dominio propio: `racha.tuempresa.com` (sin `https://`) |
 
    No crees `DEBUG` en producción.
@@ -89,8 +90,8 @@ curl -i -H "Authorization: Bearer TU_CRON_SECRET" https://TU-DOMINIO/api/cron/ti
 
 ## 5. Tareas automáticas (cron)
 
-`/api/cron/tick` sincroniza el CRM, reintenta webhooks y borra demos vencidas. En `vercel.json` corre **una vez al día**
-(10:00 UTC, 5 a. m. en Bogotá) porque Hobby no admite más: con una frecuencia mayor, el despliegue falla.
+`/api/cron/tick` sincroniza el CRM, reintenta avisos, envía el resumen de Telegram y borra demos vencidas. En `vercel.json` corre **una vez al día**
+(13:00 UTC, 8 a. m. en Bogotá) porque Hobby no admite más: con una frecuencia mayor, el despliegue falla.
 Los eventos de la API pública y el botón de sincronizar **no** dependen del cron: suman al
 instante. Además, mientras la Arena esté abierta en la TV, ella misma pide lo nuevo del CRM cada minuto.
 
@@ -140,7 +141,7 @@ El detalle del error está en Vercel → tu proyecto → **Logs** (en Hobby se c
 | `Invalid HTTP_HOST header` / 400 en la API | Dominio no reconocido | Agrégalo a `ALLOWED_HOSTS` o revisa el punto 3.5 |
 | 403 al entrar o guardar | Verificación CSRF: dominio distinto al configurado | Igual que el anterior; luego recarga la página |
 | Todo funcionaba y ahora la base no responde | Supabase pausó el proyecto gratuito | Reactívalo desde su panel |
-| El despliegue falla con `Hobby accounts are limited to daily cron jobs` | Se cambió la frecuencia en Hobby | Vuelve a `0 10 * * *` y usa la opción B |
+| El despliegue falla con `Hobby accounts are limited to daily cron jobs` | Se cambió la frecuencia en Hobby | Vuelve a `0 13 * * *` y usa la opción B |
 | El cron responde 401 | `CRON_SECRET` cambió sin volver a publicar, o tiene espacios | Corrígelo y haz **Redeploy** |
 | El workflow de migrar no llega a la base | Se usó la *Direct connection* | Usa la del *Session pooler* (5432) |
 

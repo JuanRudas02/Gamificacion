@@ -37,7 +37,7 @@ apps/web                React 18 + Vite + Tailwind + shadcn/ui
 - Django 5.2 + django-ninja. App interna: `NinjaAPI` en `/api/` con sesión de Django (cookie HttpOnly) + CSRF (cabecera `X-CSRFToken`).
   API pública: segundo `NinjaAPI` en `/api/v1/` con cabecera `X-API-Key`, documentación en `/api/v1/docs` y `/api/v1/openapi.json`.
 - Toda consulta parte de `request.auth` (un `Member`); jamás se acepta un `org_id` del cliente. Ids de otra organización → 404.
-- Variables: `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, `ENCRYPTION_KEY` (Fernet), `CRON_SECRET`, `DEMO_ENABLED`, `DEBUG`.
+- Variables: `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, `ENCRYPTION_KEY` (Fernet), `CRON_SECRET`, `DEMO_ENABLED`, `DEBUG`; opcional `TELEGRAM_BOT_TOKEN`.
   Sin `DEBUG` no hay valores por defecto inseguros: si falta un secreto, el arranque falla con un mensaje claro.
 - Supabase: pooler de transacciones (puerto 6543) en Vercel → `conn_max_age=0`, `DISABLE_SERVER_SIDE_CURSORS`, `prepare_threshold=None`.
   Supabase publica el esquema `public` por PostgREST: tras migrar se activa RLS en todas las tablas (sin políticas = nadie entra por ahí).
@@ -117,7 +117,11 @@ GET `/leaderboard?period=`. Sin llave, porque el enlace es la credencial: POST `
 campos en [integraciones.md](integraciones.md); un `email` suelto nunca se toma como el del vendedor). Webhooks firmados: `X-Racha-Signature: t=<unix>,v1=<hmac_sha256(secret, "t.body")>`.
 **Frescura:** por la API o un enlace, un evento puntúa en el acto; desde HubSpot y Pipedrive, en torno a un minuto con la Arena abierta y, si no, en el siguiente cron
 (diario en Vercel Hobby; más frecuente en Pro) o con el botón de sincronizar. No se promete "al instante" para el CRM.
-**Cron:** GET `/api/cron/tick` con `Authorization: Bearer $CRON_SECRET`: sincroniza CRM, reintenta webhooks, borra demos de más de 24 h.
+**Telegram** (`/api/telegram`, sólo si hay `TELEGRAM_BOT_TOKEN`): GET/POST/DELETE `/link` (P) → `{available, connected}` · `{url, expires_at}`
+(un solo uso, 30 min) · 204. POST `/webhook` lo llama Telegram con su cabecera secreta. Un mensaje por persona y jugada, sólo por
+venta, lámina, nivel, misión, ajuste a favor y canje resuelto; nada de hechos de más de 48 h. Entre 7 a. m. y 9 p. m. locales, un resumen de ayer
+si hubo puntos. Un fallo de Telegram nunca afecta los puntos. Detalle en [telegram.md](telegram.md).
+**Cron:** GET `/api/cron/tick` con `Authorization: Bearer $CRON_SECRET`: sincroniza CRM, reintenta avisos, envía el resumen de Telegram, borra demos de más de 24 h.
 
 ## 5. Marca
 

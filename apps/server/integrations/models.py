@@ -2,7 +2,7 @@
 
 from django.db import models
 
-from core.models import BaseModel, Organization
+from core.models import BaseModel, Member, Organization
 
 
 class ApiKey(BaseModel):
@@ -83,3 +83,28 @@ class WebhookDelivery(BaseModel):
 
     class Meta:
         indexes = [models.Index(fields=["next_attempt_at"])]
+
+
+class TelegramChat(BaseModel):
+    """El chat privado donde una persona recibe sus avisos. Sólo se guarda su número."""
+
+    member = models.OneToOneField(Member, on_delete=models.CASCADE, related_name="telegram")
+    chat_id = models.BigIntegerField(db_index=True)
+    summary_on = models.DateField()  # último día (local) en que se revisó su resumen
+
+
+class TelegramCode(BaseModel):
+    """Código de un solo uso que une a la persona con su chat."""
+
+    member = models.OneToOneField(Member, on_delete=models.CASCADE, related_name="telegram_code")
+    code_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+
+
+class TelegramMessage(BaseModel):
+    """Avisos por enviar. Se borran al entregarse."""
+
+    chat = models.ForeignKey(TelegramChat, on_delete=models.CASCADE, related_name="messages")
+    text = models.TextField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(db_index=True)

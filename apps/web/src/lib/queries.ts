@@ -49,6 +49,14 @@ export const useApiKeys = (enabled: boolean) =>
   useQuery({ queryKey: ["integrations", "keys"], queryFn: api.integrations.keys, enabled });
 export const useWebhooks = (enabled: boolean) =>
   useQuery({ queryKey: ["integrations", "webhooks"], queryFn: api.integrations.webhooks, enabled });
+/** `waiting`: la persona está en Telegram terminando de conectarse. */
+export const useTelegram = (waiting = false) =>
+  useQuery({
+    queryKey: ["telegram"],
+    queryFn: api.telegram.status,
+    refetchInterval: waiting ? 2_000 : false,
+    staleTime: waiting ? 0 : undefined,
+  });
 export const useHooks = () =>
   useQuery({ queryKey: ["integrations", "hooks"], queryFn: api.integrations.hooks, refetchInterval: 5_000 });
 export const useCrm = () => useQuery({ queryKey: ["integrations", "crm"], queryFn: api.integrations.crm });

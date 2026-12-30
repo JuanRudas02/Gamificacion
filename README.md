@@ -19,6 +19,7 @@ Desde la portada puedes crear una cuenta o abrir la demo con datos ficticios.
 | `make test` | pruebas de web y servidor, en paralelo |
 | `make lint` | linters y tipos, en paralelo |
 | `make fmt` | formatea el Python |
+| `make telegram` | conecta el bot de Telegram con el sitio publicado |
 | `make secrets` | genera los secretos de producción |
 | `make migrate-prod` | migra la base de producción, con confirmación |
 
@@ -42,4 +43,5 @@ La API pública acepta eventos de cualquier CRM con una llave (`X-API-Key`). La 
 ## Documentación
 
 - [Contrato de producto y técnica](docs/contrato.md): qué hace Racha y cómo se comporta. Es la fuente de verdad.
+- [Avisos por Telegram](docs/telegram.md): crear el bot y conectarlo.
 - [Publicar en Vercel y Supabase](docs/despliegue.md): paso a paso, y qué hacer si algo falla.

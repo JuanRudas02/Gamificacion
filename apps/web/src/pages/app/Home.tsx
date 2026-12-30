@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FeedList } from "@/features/FeedList";
 import { MissionCard } from "@/features/MissionCard";
 import { ListLoading, QueryView } from "@/features/states";
+import { TelegramCard } from "@/features/TelegramCard";
 import type { Dashboard } from "@/lib/api";
 import { plural, useFormat } from "@/lib/format";
 import { useDashboard, useFeed } from "@/lib/queries";
@@ -35,6 +36,7 @@ export default function Home() {
         {(data) => (
           <>
             <Scoreboard data={data} />
+            <TelegramCard />
             <ActiveMissions data={data} />
             <LatestStickers data={data} />
           </>

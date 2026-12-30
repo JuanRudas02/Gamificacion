@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from game.engine import GameError, ingest_event
 from game.models import Event
-from integrations import webhooks
+from integrations import telegram, webhooks
 from integrations.crm import PROVIDERS
 from integrations.crm.base import (
     BudgetExhausted,
@@ -239,6 +239,7 @@ def refresh(org) -> bool:
         with webhooks.queue_only():
             synced |= not sync_claimed(connection_id, claimed, deadline).error
     if synced:
+        telegram.flush(started + REFRESH_BUDGET, org=org)
         webhooks.retry_pending(started + REFRESH_BUDGET, org=org)
     return synced
 

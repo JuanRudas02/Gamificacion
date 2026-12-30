@@ -10,7 +10,7 @@ from ninja.openapi.docs import Swagger
 from core.api import router as core_router
 from core.auth import session_auth
 from game.api import admin_router, game_router
-from integrations.api import cron_router, integrations_router
+from integrations.api import cron_router, integrations_router, telegram_router
 from integrations.public_api import router as public_router
 
 internal_api = NinjaAPI(
@@ -25,6 +25,7 @@ internal_api.add_router("/game", game_router)
 internal_api.add_router("/admin", admin_router)
 internal_api.add_router("/integrations", integrations_router)
 internal_api.add_router("/cron", cron_router)
+internal_api.add_router("/telegram", telegram_router)
 
 
 class PinnedSwagger(Swagger):

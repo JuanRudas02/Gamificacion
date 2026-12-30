@@ -1,4 +1,4 @@
-"""Tarea periódica: CRM, webhooks pendientes y limpieza de demos, con tiempo total acotado."""
+"""Tarea periódica: CRM, avisos, resumen por Telegram y demos vencidas, con tiempo acotado."""
 
 import logging
 import time
@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from core.models import Organization, User
 from game.models import Event, LedgerEntry, Redemption
-from integrations import sync, webhooks
+from integrations import sync, telegram, webhooks
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +62,8 @@ def tick() -> dict:
         ("demos_deleted", lambda: delete_expired_demos(start + 8)),
         ("webhooks", lambda: webhooks.retry_pending(start + 18)),
         ("crm", lambda: sync.sync_all(start + 35)),
+        ("telegram_summaries", lambda: telegram.queue_summaries(start + 38)),
+        ("telegram", lambda: telegram.flush(start + 41)),
         # Lo que generó la sincronización sale en esta misma pasada.
         ("webhooks_after_crm", lambda: webhooks.retry_pending(start + TOTAL_BUDGET)),
     ]

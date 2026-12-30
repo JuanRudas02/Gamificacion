@@ -28,6 +28,8 @@ def secret(name: str, dev_default: str) -> str:
 SECRET_KEY = secret("SECRET_KEY", "solo-desarrollo-local-no-usar-en-produccion-0000000000")
 ENCRYPTION_KEY = secret("ENCRYPTION_KEY", "ZGV2LWRldi1kZXYtZGV2LWRldi1kZXYtZGV2LWRldiE=")
 CRON_SECRET = secret("CRON_SECRET", "dev-cron")
+# Opcional: sin token, la opción de Telegram no aparece.
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 DEMO_ENABLED = flag("DEMO_ENABLED", DEBUG)
 
 # Vercel publica el dominio de cada despliegue en estas variables (sin esquema).

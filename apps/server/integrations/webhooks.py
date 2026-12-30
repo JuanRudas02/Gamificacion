@@ -221,6 +221,16 @@ def _remaining_budget() -> float:
     return REQUEST_BUDGET - getattr(_local, "spent", 0.0)
 
 
+@contextmanager
+def spend(limit: float):
+    """Entrega los segundos que quedan en esta petición (máximo `limit`) y descuenta los usados."""
+    started = time.monotonic()
+    try:
+        yield max(0.0, min(limit, _remaining_budget()))
+    finally:
+        _local.spent = getattr(_local, "spent", 0.0) + time.monotonic() - started
+
+
 def _build(endpoint, topic: str, data, next_attempt_at) -> WebhookDelivery:
     delivery_id = uuid.uuid4()
     body = {"id": str(delivery_id), "topic": topic, "created_at": timezone.now(), "data": data}

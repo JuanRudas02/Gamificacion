@@ -3,9 +3,12 @@ SHELL := /bin/bash
 VENV  := $(CURDIR)/.venv/bin
 WEB   := apps/web
 PYTHON ?= python3.12
+# Opcional y sin subir a git: TELEGRAM_BOT_TOKEN=... para probar los avisos en local.
+-include .env.local
+export TELEGRAM_BOT_TOKEN
 
 .DEFAULT_GOAL := help
-.PHONY: help setup dev dev-server dev-web test test-server test-web lint lint-server lint-web fmt build secrets migrate-prod
+.PHONY: help setup dev dev-server dev-web dev-telegram telegram test test-server test-web lint lint-server lint-web fmt build secrets migrate-prod
 
 help: ## Lista los comandos disponibles
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-13s\033[0m %s\n", $$1, $$2}'
@@ -18,13 +21,16 @@ setup: ## Instala todo (Python 3.12 y Node 22) y crea la base local
 	-$(VENV)/pre-commit install
 
 dev: ## Web (http://localhost:5173) y API (http://localhost:8000) a la vez
-	@$(MAKE) -j2 dev-server dev-web
+	@$(MAKE) -j3 dev-server dev-web dev-telegram
 
 dev-server:
 	cd apps/server && DEBUG=1 $(VENV)/python manage.py migrate && DEBUG=1 $(VENV)/python manage.py runserver 8000
 
 dev-web:
 	npm run dev --prefix $(WEB)
+
+dev-telegram:
+	@if [ -n "$$TELEGRAM_BOT_TOKEN" ]; then cd apps/server && sleep 4 && DEBUG=1 $(VENV)/python -u manage.py telegram_poll; fi
 
 test: ## Pruebas de web y servidor en paralelo
 	@$(MAKE) -j2 test-server test-web
@@ -49,6 +55,11 @@ lint-web:
 fmt: ## Corrige y formatea el Python
 	$(VENV)/ruff check --fix api scripts apps/server
 	$(VENV)/ruff format api scripts apps/server
+
+telegram: ## Conecta el bot de Telegram con el sitio publicado (pide token y dominio)
+	@read -rsp "Token de @BotFather (no se muestra): " token; echo; \
+	read -rp "Dominio publicado (ej. racha.tuempresa.com): " domain; \
+	cd apps/server && DEBUG=1 TELEGRAM_BOT_TOKEN="$$token" $(VENV)/python manage.py telegram_setup "$$domain"
 
 build: ## Compila el sitio como en producción
 	npm run build --prefix $(WEB)

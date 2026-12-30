@@ -165,7 +165,7 @@ const FAQ = [
   ["¿Se puede hacer trampa?", "Se puede dificultar mucho: cada evento cuenta una sola vez y puedes poner topes diarios, topes por evento y montos mínimos. Lo que Racha no juzga es la calidad de una llamada, y si un negocio ganado se reabre, el líder debe ajustar los puntos a mano."],
   ["¿No desanima a quienes van de últimos?", "Es un riesgo real de cualquier ranking. Por eso también hay misiones contra una meta propia, misiones de equipo, rachas y láminas que no exigen ser el primero, y el ranking vuelve a empezar cada semana."],
   ["¿Me garantizan más ventas?", "No. Racha hace visible la actividad y le da valor a registrarla. Si eso mueve tus ventas, lo vas a ver en tus propios datos."],
-  ["¿Qué no hace todavía?", "No liquida comisiones, no envía correos, no tiene app en las tiendas (funciona en el navegador del celular) y no ofrece inicio de sesión único."],
+  ["¿Qué no hace todavía?", "No liquida comisiones, no envía correos, no tiene app en las tiendas (funciona en el navegador del celular y avisa por Telegram) y no ofrece inicio de sesión único."],
   ["¿Qué pasa con los datos de la demo?", "La demo crea un equipo ficticio sólo para ti y se borra a las 24 horas. No pide correo."],
 ];
 
