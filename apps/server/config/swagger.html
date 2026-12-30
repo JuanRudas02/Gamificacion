@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ api.title }}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!-- Al cambiar de versión, actualiza también los hashes y la CSP de /api/v1/docs en vercel.json. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css"
+        integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
+        integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
+    <script type="application/json" id="swagger-settings">{{ swagger_settings | safe }}</script>
+    <script>
+        const config = JSON.parse(document.getElementById("swagger-settings").textContent);
+        config.dom_id = "#swagger-ui";
+        config.presets = [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset];
+        SwaggerUIBundle(config);
+    </script>
+</body>
+</html>

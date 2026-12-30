@@ -1,0 +1,52 @@
+# ── Python ──
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Node ──
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# ── Entorno y secretos ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Datos locales ──
+storage/
+*.db
+*.sqlite
+*.sqlite3
+dev.sqlite3
+*.log
+
+# ── SO / editores ──
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Caché de Vite
+.vite/
+
+# Vercel (CLI)
+.vercel/
+
+# `vercel build` local los genera a partir de requirements.txt
+/pyproject.toml
+/uv.lock
+
+# Credenciales locales
+hola.txt

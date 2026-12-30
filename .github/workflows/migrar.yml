@@ -1,0 +1,54 @@
+name: Migrar base de producción
+
+# Sólo manual: Actions → «Migrar base de producción» → Run workflow.
+# Requiere el secreto MIGRATE_DATABASE_URL en el entorno «production» (pooler de sesión, puerto 5432).
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "«ver» muestra qué cambiaría; «aplicar» lo ejecuta"
+        type: choice
+        options: [ver, aplicar]
+        default: ver
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrar-produccion
+  cancel-in-progress: false
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Comprobar la conexión configurada
+        run: |
+          case "$DATABASE_URL" in
+            "") echo "::error::Falta el secreto MIGRATE_DATABASE_URL en el entorno production."; exit 1 ;;
+            *:6543/*) echo "::error::Usa el Session pooler (puerto 5432), no el de transacciones (6543)."; exit 1 ;;
+          esac
+          # Django exige estas variables para arrancar; al migrar no cifran ni firman nada.
+          {
+            echo "SECRET_KEY=$(openssl rand -hex 32)"
+            echo "CRON_SECRET=$(openssl rand -hex 32)"
+            echo "ENCRYPTION_KEY=$(openssl rand -base64 32 | tr '+/' '-_')"
+          } >> "$GITHUB_ENV"
+      - run: pip install -r requirements.txt
+      - name: Ver cambios pendientes
+        working-directory: apps/server
+        run: python manage.py migrate --plan
+      - name: Aplicar
+        if: inputs.accion == 'aplicar'
+        working-directory: apps/server
+        run: python manage.py migrate --noinput

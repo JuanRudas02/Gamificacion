@@ -1,0 +1,21 @@
+# Lista blanca: a Vercel sólo sube lo que hace falta para construir y ejecutar.
+# Así no salen del equipo archivos locales con datos o credenciales.
+/*
+!/api
+!/apps
+!/requirements.txt
+!/vercel.json
+!/.python-version
+
+/apps/*
+!/apps/server
+!/apps/web
+
+/apps/server/tests
+/apps/server/.env*
+/apps/web/.env*
+/apps/web/dist
+node_modules
+__pycache__
+*.sqlite3
+*.db
