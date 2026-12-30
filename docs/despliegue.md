@@ -42,7 +42,7 @@ cambiar la base de producción sin que nadie lo decida. Usa una de estas dos for
 make migrate-prod
 ```
 
-Pide la cadena sin mostrarla, enseña el plan y sólo aplica si escribes `si`.
+Pide la cadena sin mostrarla (sirve cualquiera de las dos), comprueba la conexión, enseña el plan y sólo aplica si escribes `si`.
 
 ## 3. Publicar en Vercel
 

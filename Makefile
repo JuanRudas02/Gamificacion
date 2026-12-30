@@ -69,13 +69,5 @@ secrets: ## Genera los secretos para pegar en Vercel
 	@echo "ENCRYPTION_KEY=$$(openssl rand -base64 32 | tr '+/' '-_')"
 	@echo "CRON_SECRET=$$(openssl rand -hex 32)"
 
-migrate-prod: ## Migra la base de producción (pide la conexión de sesión, puerto 5432)
-	@url="$$MIGRATE_DATABASE_URL"; \
-	if [ -z "$$url" ]; then read -rsp "Conexión de sesión de Supabase (puerto 5432; no se muestra): " url; echo; fi; \
-	case "$$url" in *:6543/*) echo "Esa es la conexión de transacciones (6543). Usa la de sesión, puerto 5432."; exit 1;; \
-		postgres*:5432/*) ;; *) echo "No parece una conexión de Postgres con puerto 5432."; exit 1;; esac; \
-	export DATABASE_URL="$$url" SECRET_KEY=solo-migrar CRON_SECRET=solo-migrar; \
-	export ENCRYPTION_KEY="$$(openssl rand -base64 32 | tr '+/' '-_')"; unset DEBUG; \
-	cd apps/server && $(VENV)/python manage.py migrate --plan || exit 1; \
-	read -rp "¿Aplicar estos cambios? Escribe si: " ok; \
-	[ "$$ok" = "si" ] && $(VENV)/python manage.py migrate --noinput || { echo "No se aplicó."; exit 1; }
+migrate-prod: ## Migra la base de producción (pide la cadena de Supabase)
+	@$(VENV)/python scripts/migrate_prod.py
